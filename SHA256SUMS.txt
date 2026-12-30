@@ -1,0 +1,5 @@
+c1844f3708dd4d2b1c460ac41c6ee6df92ecd9ca40ee67595b269657770a500d  jabaz-bot-relay-windows-x64.exe
+fc61fcb2bfe4add994003eb8f947155b6730cabe007e63e141e1f0ac4968dc6d  JABAZ-Queue-Joiner-1.0.0-x64-setup.exe
+f0a8b5f97511616211c1201b8d5ed58882f9deb508b16844b1fe63f828114f7b  jabaz-queue-joiner-windows-x64.exe
+4cdcc0c49d5257807b588b780eebbc5a0ba68384330f2aa2462618284c95dd72  jabaz-queue-joiner-android-debug.apk
+43e6ba696d2a14c466d0cf268289129a0793778547debea21d16fd5b5161d409  jabaz-queue-joiner-android-release-unsigned.apk
