@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jabaz.local/schemas/models/v1/jabaz-models.schema.json",
+  "title": "JABAZ Queue Joiner Canonical Domain Models",
+  "description": "Shared domain models synchronized across Rust services, Tauri Desktop (React/TS), and Android (Kotlin).",
+  "$defs": {
+    "AuthConnectionState": {
+      "type": "string",
+      "enum": ["disconnected", "authenticating", "connected", "expiring_soon", "expired", "error"]
+    },
+    "DiscordUserProfile": {
+      "type": "object",
+      "required": ["id", "username", "avatar_url"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[0-9]{17,20}$" },
+        "username": { "type": "string", "minLength": 1 },
+        "global_name": { "type": ["string", "null"] },
+        "avatar": { "type": ["string", "null"] },
+        "avatar_url": { "type": "string", "format": "uri" }
+      }
+    },
+    "AuthSessionSummary": {
+      "type": "object",
+      "required": ["state", "scopes", "has_refresh_token", "client_id", "redirect_uri"],
+      "properties": {
+        "state": { "$ref": "#/$defs/AuthConnectionState" },
+        "user": { "oneOf": [{ "$ref": "#/$defs/DiscordUserProfile" }, { "type": "null" }] },
+        "scopes": { "type": "array", "items": { "type": "string" } },
+        "expires_at_epoch_ms": { "type": ["integer", "null"] },
+        "connected_at_epoch_ms": { "type": ["integer", "null"] },
+        "has_refresh_token": { "type": "boolean" },
+        "client_id": { "type": "string" },
+        "redirect_uri": { "type": "string" },
+        "last_error": { "type": ["string", "null"] }
+      }
+    },
+    "QueueStatus": {
+      "type": "string",
+      "enum": ["unknown", "open", "closing", "closed", "paused", "full"]
+    },
+    "MonitorConnectionState": {
+      "type": "string",
+      "enum": ["idle", "connecting", "active", "reconnecting", "paused", "error"]
+    },
+    "MonitorSourceMode": {
+      "type": "string",
+      "enum": ["bot_relay", "direct_bot_gateway", "operator_webhook"]
+    },
+    "QueueDestinationKind": {
+      "type": "string",
+      "enum": ["official_url", "discord_interaction", "operator_api", "none"]
+    },
+    "QueueEvent": {
+      "type": "object",
+      "required": [
+        "event_id", "idempotency_key", "guild_id", "channel_id", "message_id",
+        "status", "title", "raw_excerpt", "destination_kind", "confidence_score",
+        "source_mode", "detected_at_epoch_ms", "source_timestamp_epoch_ms", "duplicate_suppressed_count"
+      ],
+      "properties": {
+        "event_id": { "type": "string" },
+        "idempotency_key": { "type": "string" },
+        "guild_id": { "type": "string" },
+        "channel_id": { "type": "string" },
+        "message_id": { "type": "string" },
+        "author_id": { "type": ["string", "null"] },
+        "author_name": { "type": ["string", "null"] },
+        "status": { "$ref": "#/$defs/QueueStatus" },
+        "title": { "type": "string" },
+        "raw_excerpt": { "type": "string" },
+        "destination_kind": { "$ref": "#/$defs/QueueDestinationKind" },
+        "destination_url": { "type": ["string", "null"] },
+        "confidence_score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "source_mode": { "$ref": "#/$defs/MonitorSourceMode" },
+        "detected_at_epoch_ms": { "type": "integer" },
+        "source_timestamp_epoch_ms": { "type": "integer" },
+        "duplicate_suppressed_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "JoinStatus": {
+      "type": "string",
+      "enum": [
+        "idle", "pending", "opened_destination", "api_submitted",
+        "joined", "failed", "blocked_by_policy", "cooldown_skipped", "duplicate_prevented"
+      ]
+    },
+    "JoinAttempt": {
+      "type": "object",
+      "required": [
+        "attempt_id", "event_id", "idempotency_key", "status",
+        "action_taken", "message", "created_at_epoch_ms", "updated_at_epoch_ms"
+      ],
+      "properties": {
+        "attempt_id": { "type": "string" },
+        "event_id": { "type": "string" },
+        "idempotency_key": { "type": "string" },
+        "status": { "$ref": "#/$defs/JoinStatus" },
+        "destination_url": { "type": ["string", "null"] },
+        "action_taken": { "type": "string" },
+        "message": { "type": "string" },
+        "latency_ms": { "type": ["integer", "null"], "minimum": 0 },
+        "http_status": { "type": ["integer", "null"] },
+        "created_at_epoch_ms": { "type": "integer" },
+        "updated_at_epoch_ms": { "type": "integer" }
+      }
+    },
+    "MonitorConfig": {
+      "type": "object",
+      "required": [
+        "source_mode", "relay_base_url", "guild_id", "channel_id",
+        "open_keywords", "close_keywords", "paused_keywords", "full_keywords",
+        "require_official_url", "allowed_domains", "reconnect_base_delay_ms",
+        "reconnect_max_delay_ms", "dedup_window_secs"
+      ],
+      "properties": {
+        "source_mode": { "$ref": "#/$defs/MonitorSourceMode" },
+        "relay_base_url": { "type": "string" },
+        "guild_id": { "type": "string" },
+        "channel_id": { "type": "string" },
+        "open_keywords": { "type": "array", "items": { "type": "string" } },
+        "close_keywords": { "type": "array", "items": { "type": "string" } },
+        "paused_keywords": { "type": "array", "items": { "type": "string" } },
+        "full_keywords": { "type": "array", "items": { "type": "string" } },
+        "require_official_url": { "type": "boolean" },
+        "allowed_domains": { "type": "array", "items": { "type": "string" } },
+        "reconnect_base_delay_ms": { "type": "integer", "minimum": 250 },
+        "reconnect_max_delay_ms": { "type": "integer", "minimum": 1000 },
+        "dedup_window_secs": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "AutoJoinSettings": {
+      "type": "object",
+      "required": [
+        "enabled", "auto_open_url", "use_operator_api", "cooldown_seconds",
+        "prevent_duplicates", "require_domain_allowlist", "respect_rate_limits"
+      ],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "auto_open_url": { "type": "boolean" },
+        "use_operator_api": { "type": "boolean" },
+        "operator_api_url": { "type": ["string", "null"] },
+        "cooldown_seconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+        "prevent_duplicates": { "type": "boolean" },
+        "require_domain_allowlist": { "type": "boolean" },
+        "respect_rate_limits": { "type": "boolean" }
+      }
+    },
+    "NotificationSettings": {
+      "type": "object",
+      "required": [
+        "enabled", "notify_on_queue_open", "notify_on_queue_close",
+        "notify_on_join_result", "notify_on_connection_drop", "sound_enabled",
+        "high_priority_alerts"
+      ],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "notify_on_queue_open": { "type": "boolean" },
+        "notify_on_queue_close": { "type": "boolean" },
+        "notify_on_join_result": { "type": "boolean" },
+        "notify_on_connection_drop": { "type": "boolean" },
+        "sound_enabled": { "type": "boolean" },
+        "high_priority_alerts": { "type": "boolean" }
+      }
+    },
+    "AppSettings": {
+      "type": "object",
+      "required": [
+        "discord_client_id", "oauth_redirect_uri", "monitor", "auto_join",
+        "notifications", "minimize_to_tray", "start_with_windows",
+        "foreground_service_enabled", "battery_saver_polling_minutes",
+        "cps_target", "sync_enabled", "updated_at_epoch_ms"
+      ],
+      "properties": {
+        "discord_client_id": { "type": "string" },
+        "oauth_redirect_uri": { "type": "string" },
+        "monitor": { "$ref": "#/$defs/MonitorConfig" },
+        "auto_join": { "$ref": "#/$defs/AutoJoinSettings" },
+        "notifications": { "$ref": "#/$defs/NotificationSettings" },
+        "minimize_to_tray": { "type": "boolean" },
+        "start_with_windows": { "type": "boolean" },
+        "foreground_service_enabled": { "type": "boolean" },
+        "battery_saver_polling_minutes": { "type": "integer", "minimum": 15, "maximum": 1440 },
+        "cps_target": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "sync_enabled": { "type": "boolean" },
+        "updated_at_epoch_ms": { "type": "integer" }
+      }
+    },
+    "CpsBenchmarkMode": {
+      "type": "string",
+      "enum": ["manual_input", "synthetic_timer"]
+    },
+    "CpsBenchmarkConfig": {
+      "type": "object",
+      "required": ["target_cps", "duration_secs", "mode"],
+      "properties": {
+        "target_cps": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "duration_secs": { "type": "integer", "minimum": 1, "maximum": 120 },
+        "mode": { "$ref": "#/$defs/CpsBenchmarkMode" }
+      }
+    },
+    "CpsBenchmarkStats": {
+      "type": "object",
+      "required": [
+        "mode", "target_cps", "elapsed_ms", "total_events", "current_cps",
+        "average_cps", "peak_cps", "mean_interval_ms", "p95_jitter_ms",
+        "stability_percent", "running", "samples_cps"
+      ],
+      "properties": {
+        "mode": { "$ref": "#/$defs/CpsBenchmarkMode" },
+        "target_cps": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "elapsed_ms": { "type": "integer", "minimum": 0 },
+        "total_events": { "type": "integer", "minimum": 0 },
+        "current_cps": { "type": "number", "minimum": 0 },
+        "average_cps": { "type": "number", "minimum": 0 },
+        "peak_cps": { "type": "number", "minimum": 0 },
+        "mean_interval_ms": { "type": "number", "minimum": 0 },
+        "p95_jitter_ms": { "type": "number", "minimum": 0 },
+        "stability_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "running": { "type": "boolean" },
+        "samples_cps": { "type": "array", "items": { "type": "number" } }
+      }
+    },
+    "ActivityCategory": {
+      "type": "string",
+      "enum": ["auth", "monitor", "queue", "join", "diagnostics", "settings", "security", "sync"]
+    },
+    "ActivitySeverity": {
+      "type": "string",
+      "enum": ["info", "success", "warning", "error"]
+    },
+    "ActivityLogEntry": {
+      "type": "object",
+      "required": ["id", "category", "severity", "title", "detail", "timestamp_epoch_ms"],
+      "properties": {
+        "id": { "type": "string" },
+        "category": { "$ref": "#/$defs/ActivityCategory" },
+        "severity": { "$ref": "#/$defs/ActivitySeverity" },
+        "title": { "type": "string" },
+        "detail": { "type": "string" },
+        "timestamp_epoch_ms": { "type": "integer" }
+      }
+    },
+    "DiagnosticStatus": {
+      "type": "string",
+      "enum": ["pass", "warn", "fail", "unconfigured"]
+    },
+    "DiagnosticCheck": {
+      "type": "object",
+      "required": ["id", "name", "status", "summary", "checked_at_epoch_ms"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "status": { "$ref": "#/$defs/DiagnosticStatus" },
+        "latency_ms": { "type": ["integer", "null"] },
+        "summary": { "type": "string" },
+        "remediation": { "type": ["string", "null"] },
+        "checked_at_epoch_ms": { "type": "integer" }
+      }
+    },
+    "DashboardSnapshot": {
+      "type": "object",
+      "required": [
+        "auth", "monitor_state", "monitoring_uptime_secs", "queue_status",
+        "auto_join", "recent_activity", "sync_revision"
+      ],
+      "properties": {
+        "auth": { "$ref": "#/$defs/AuthSessionSummary" },
+        "monitor_state": { "$ref": "#/$defs/MonitorConnectionState" },
+        "monitoring_uptime_secs": { "type": "integer", "minimum": 0 },
+        "queue_status": { "$ref": "#/$defs/QueueStatus" },
+        "last_queue_event": { "oneOf": [{ "$ref": "#/$defs/QueueEvent" }, { "type": "null" }] },
+        "last_join_attempt": { "oneOf": [{ "$ref": "#/$defs/JoinAttempt" }, { "type": "null" }] },
+        "auto_join": { "$ref": "#/$defs/AutoJoinSettings" },
+        "recent_activity": { "type": "array", "items": { "$ref": "#/$defs/ActivityLogEntry" } },
+        "sync_revision": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "SyncEnvelope": {
+      "type": "object",
+      "required": ["device_id", "platform", "revision", "sent_at_epoch_ms", "events", "join_attempts"],
+      "properties": {
+        "device_id": { "type": "string" },
+        "platform": { "type": "string", "enum": ["windows", "android", "relay"] },
+        "revision": { "type": "integer", "minimum": 0 },
+        "sent_at_epoch_ms": { "type": "integer" },
+        "settings": { "oneOf": [{ "$ref": "#/$defs/AppSettings" }, { "type": "null" }] },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/QueueEvent" } },
+        "join_attempts": { "type": "array", "items": { "$ref": "#/$defs/JoinAttempt" } }
+      }
+    }
+  }
+}

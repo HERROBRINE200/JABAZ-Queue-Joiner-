@@ -1,0 +1,9 @@
+[package]
+name = "jabaz-contracts"
+version = "1.0.0"
+edition = "2021"
+description = "Shared API, WebSocket, and IPC contracts for JABAZ Queue Joiner"
+
+[dependencies]
+jabaz-models = { path = "../../models/rust" }
+serde = { version = "1.0", features = ["derive"] }

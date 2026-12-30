@@ -1,0 +1,55 @@
+openapi: 3.1.0
+info:
+  title: JABAZ Queue Joiner Relay & Synchronization API
+  version: 1.0.0
+  description: >
+    Shared REST and WebSocket contracts between the authorized JABAZ Bot Relay service
+    and Windows Desktop / Android Mobile clients. Normal user OAuth2 tokens are never
+    used to read guild messages; channel monitoring is strictly performed by an authorized
+    Discord Bot with explicit guild & channel permissions.
+paths:
+  /api/v1/health:
+    get:
+      summary: Health & readiness check of the authorized bot relay
+      responses:
+        "200":
+          description: Service status and Discord Gateway state
+  /api/v1/status:
+    get:
+      summary: Current queue status, monitor state, and uptime
+      responses:
+        "200":
+          description: Relay monitor status snapshot
+  /api/v1/events:
+    get:
+      summary: Fetch normalized queue events since an optional sequence/timestamp
+      parameters:
+        - name: since_epoch_ms
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Normalized QueueEvent array
+  /api/v1/sync:
+    post:
+      summary: Synchronize settings, queue events, and join attempts across devices
+      responses:
+        "200":
+          description: Merged SyncEnvelope with updated revision
+websocket:
+  path: /api/v1/ws
+  server_messages:
+    - type: welcome
+    - type: queue_event
+    - type: status_update
+    - type: heartbeat_ack
+    - type: error
+  client_messages:
+    - type: subscribe
+    - type: ping

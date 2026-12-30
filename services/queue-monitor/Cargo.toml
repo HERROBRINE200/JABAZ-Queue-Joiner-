@@ -1,0 +1,14 @@
+[package]
+name = "jabaz-queue-monitor"
+version = "1.0.0"
+edition = "2021"
+description = "Queue announcement parser, state machine, invalid event filter, and duplicate prevention engine"
+
+[dependencies]
+jabaz-models = { path = "../../shared/models/rust" }
+regex = "1.11"
+sha2 = "0.10"
+hex = "0.4"
+url = "2.5"
+thiserror = "2.0"
+uuid = { version = "1.11", features = ["v4"] }

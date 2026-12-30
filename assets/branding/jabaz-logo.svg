@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="jabaz-bg" x1="40" y1="24" x2="472" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#190D35" />
+      <stop offset="55%" stop-color="#0C071A" />
+      <stop offset="100%" stop-color="#05030A" />
+    </linearGradient>
+    <linearGradient id="jabaz-purple" x1="112" y1="96" x2="384" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D8B4FE" />
+      <stop offset="45%" stop-color="#A855F7" />
+      <stop offset="100%" stop-color="#6D28D9" />
+    </linearGradient>
+    <linearGradient id="jabaz-cyan" x1="150" y1="140" x2="410" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+    <radialGradient id="jabaz-glow" cx="50%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.32" />
+      <stop offset="60%" stop-color="#06B6D4" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#06050A" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#jabaz-bg)" />
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#jabaz-glow)" />
+  <rect x="27" y="27" width="458" height="458" rx="105" stroke="url(#jabaz-purple)" stroke-opacity="0.45" stroke-width="4" />
+
+  <!-- Outer hexagonal quantum gate frame -->
+  <path d="M256 76L408 164V348L256 436L104 348V164L256 76Z"
+        stroke="url(#jabaz-purple)" stroke-width="14" stroke-linejoin="round" stroke-opacity="0.88" />
+  <path d="M256 106L382 179V333L256 406L130 333V179L256 106Z"
+        stroke="url(#jabaz-cyan)" stroke-width="4" stroke-linejoin="round" stroke-opacity="0.55" />
+
+  <!-- Stylized JABAZ J-Pulse Core -->
+  <path d="M288 148V292C288 332 258 358 218 358C188 358 166 344 154 322L192 296C198 308 206 314 218 314C234 314 242 304 242 288V148H288Z"
+        fill="url(#jabaz-purple)" />
+  <!-- Precision cyan queue lock-in chevron & signal node -->
+  <path d="M222 148H348L322 190H222V148Z" fill="url(#jabaz-cyan)" />
+  <path d="M324 232L364 256L324 280V232Z" fill="url(#jabaz-cyan)" />
+  <circle cx="344" cy="318" r="14" fill="#22D3EE" />
+</svg>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">JABAZ Queue Joiner</string>
+    <string name="notif_channel_queue_open">Queue Openings</string>
+    <string name="notif_channel_queue_open_desc">High-priority alerts when an authorized Discord queue opens</string>
+    <string name="notif_channel_join_status">Join Execution Status</string>
+    <string name="notif_channel_join_status_desc">Results of official queue join actions and policy checks</string>
+    <string name="notif_channel_monitor_service">Background Monitor Service</string>
+    <string name="notif_channel_monitor_service_desc">Optional persistent status notification when live monitoring is user-enabled</string>
+</resources>

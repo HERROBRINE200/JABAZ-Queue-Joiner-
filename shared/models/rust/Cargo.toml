@@ -1,0 +1,11 @@
+[package]
+name = "jabaz-models"
+version = "1.0.0"
+edition = "2021"
+description = "Canonical shared domain models, validation rules, and secret redaction for JABAZ Queue Joiner"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+url = "2.5"
+regex = "1.11"

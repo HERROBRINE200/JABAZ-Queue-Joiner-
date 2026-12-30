@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Default minimum capability set for JABAZ Queue Joiner main desktop window","local":true,"windows":["main"],"permissions":["core:default","opener:default","notification:default","autostart:default"]}}

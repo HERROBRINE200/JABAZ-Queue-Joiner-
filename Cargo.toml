@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = [
+    "shared/models/rust",
+    "shared/contracts/rust",
+    "services/queue-monitor",
+    "services/discord",
+    "services/event-engine",
+    "tests/integration",
+]
+exclude = [
+    "apps/desktop/src-tauri",
+]

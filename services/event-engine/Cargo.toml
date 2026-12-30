@@ -1,0 +1,27 @@
+[package]
+name = "jabaz-event-engine"
+version = "1.0.0"
+edition = "2021"
+description = "Encrypted credential vault, SQLite repository, legitimate auto-join coordinator, relay sync client, and isolated CPS benchmark"
+
+[dependencies]
+jabaz-models = { path = "../../shared/models/rust" }
+jabaz-contracts = { path = "../../shared/contracts/rust" }
+jabaz-queue-monitor = { path = "../queue-monitor" }
+aes-gcm = "0.10"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+futures-util = "0.3"
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+thiserror = "2.0"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.24", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
+uuid = { version = "1.11", features = ["v4"] }
+zeroize = { version = "1.8", features = ["derive"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
